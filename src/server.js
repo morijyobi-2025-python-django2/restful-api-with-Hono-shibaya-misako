@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { serve } from '@hono/node-server'
+import http from 'http'
 
 const app = new Hono()
 
@@ -41,5 +41,19 @@ app.delete('/items/:id', (c) => {
 })
 
 const port = process.env.PORT || 3000
-console.log(`Listening on http://localhost:${port}`)
-serve(app.fetch, { port: Number(port) })
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host}`)
+  const request = new Request(url, {
+    method: req.method,
+    headers: req.headers,
+    body: req.method === 'GET' || req.method === 'HEAD' ? null : req
+  })
+
+  const response = await app.fetch(request)
+  res.writeHead(response.status, Object.fromEntries(response.headers))
+  const arrayBuffer = await response.arrayBuffer()
+  res.end(Buffer.from(arrayBuffer))
+})
+
+server.listen(port, () => console.log(`Listening on http://localhost:${port}`))
