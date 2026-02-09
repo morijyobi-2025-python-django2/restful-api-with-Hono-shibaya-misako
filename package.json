@@ -6,6 +6,6 @@
     "start": "node src/server.js"
   },
   "dependencies": {
-    "hono": "^3.0.0"
+    "hono": "^4.11.9"
   }
 }
